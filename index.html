@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="PROD-TECH">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PuZLcBStwLsxZz0cusmI4ESR8-H85cJNAscm1WQQnwZKZ7A_uVOA49ne236bLnmHmLt7RT7hCI1F7PsWVMc7vzmk_AJk6F3MSZADupkc8gYYCZqhlUct9wJj9F4IEmmkV2TaZE8jJYYlXKeqskjw3ShhhdaOdvOnbWGJIBG8lEoOJW7apMKQSxa_wWzWjF02vl3zptB_UUAAXXecHJx1X7Ayo_pib8YAtW4ntmyvjyJF1igzNmGSpcSQh_h_rT8LL9BfYbIezF1buccgq7Qfdz1Y0FsC5FBiE3fwCBdjKLXou_AuU0Hx40r0_cb3CKy5" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=gDisAsNRsgGNzCeq14t3WDtyAhApmWU7gcuxVzBDbpni2khm8kDKYaHFDrFePg0sZdxDupwxrROw8yKZKTj8kLkoNCIXsYxUnuFC1Vg4CVccMQx0m617dedaoPXN1-EsMVOeaPbKtEP8RG06JHOba995ZR4jVC3bebOxvRb1WB3lYrDlhc-gSfecuA2dwAdHcSQoEcTyAl9FubNdQzrDIx5ni2r0UyNZU9Js0rpuq6eGPiN5OFxS0QzNt4zukCirYvF3XAclgx_UCJRi1Z9f3CnbVyAgE5-PaFVBgzi8P3gyM2t_ahJptLKf-N3y9b5E" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PuZLcBStwLsxZz0cusmI4ESR8-H85cJNAscm1WQQnwZKZ7A_uVOA49ne236bLnmHmLt7RT7hCI1F7PsWVMc7vzmk_AJk6F3MSZADupkc8gYYCZqhlUct9wJj9F4IEmmkV2TaZE8jJYYlXKeqskjw3ShhhdaOdvOnbWGJIBG8lEoOJW7apMKQSxa_wWzWjF02vl3zptB_UUAAXXecHJx1X7Ayo_pib8YAtW4ntmyvjyJF1igzNmGSpcSQh_h_rT8LL9BfYbIezF1buccgq7Qfdz1Y0FsC5FBiE3fwCBdjKLXou_AuU0Hx40r0_cb3CKy5" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-dark-sidebar: #0f172a;
@@ -834,9 +834,12 @@
             <h1>PROD-TECH</h1>
             <p id="login-status-msg">Acesso ao Controle de Produção</p>
             <div id="login-erro-banner" style="display:none; background:#fee2e2; color:#b91c1c; padding:10px; border-radius:8px; font-size:0.82rem; margin-bottom:14px;"></div>
-            <input type="email" id="login-email" class="auth-input" placeholder="E-mail">
-            <input type="password" id="login-senha" class="auth-input" placeholder="Senha">
-            <button id="btn-login" class="btn-auth-primary">ENTRAR NO SISTEMA</button>
+            <div id="login-info-banner" style="display:none; background:#eff6ff; color:#1d4ed8; padding:10px; border-radius:8px; font-size:0.84rem; font-weight:700; margin-bottom:14px;">⏳ Autenticando, aguarde...</div>
+            <form id="form-login-system" onsubmit="event.preventDefault(); document.getElementById('btn-login').click();">
+                <input type="email" id="login-email" class="auth-input" placeholder="E-mail" autocomplete="username">
+                <input type="password" id="login-senha" class="auth-input" placeholder="Senha" autocomplete="current-password">
+                <button type="submit" id="btn-login" class="btn-auth-primary">ENTRAR NO SISTEMA</button>
+            </form>
             <button id="btn-install-pwa-login" type="button" style="display:none; width:100%; margin-top:10px; padding:11px; background:#0f172a; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; font-weight:700; font-size:0.85rem; cursor:pointer;">📲 INSTALAR APLICATIVO (PWA)</button>
         </div>
     </div>
@@ -881,6 +884,13 @@
                     <select id="dash-select-data-lancada" class="period-date-select" onchange="selecionarDataEspecificaDash()">
                         <option value="">Data específica</option>
                     </select>
+                    <button type="button" id="pill-periodo-intervalo" class="period-pill-btn" onclick="selecionarPeriodoDash('intervalo')">Por período</button>
+                    <div id="box-dash-intervalo" style="display:none; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:0.78rem; font-weight:700; color:#64748b;">Início:</span>
+                        <input type="date" id="dash-data-inicio" class="period-date-select" style="min-width:130px; padding:6px 10px;" onchange="atualizarAbaAnaliticaAtiva()">
+                        <span style="font-size:0.78rem; font-weight:700; color:#64748b;">Fim:</span>
+                        <input type="date" id="dash-data-fim" class="period-date-select" style="min-width:130px; padding:6px 10px;" onchange="atualizarAbaAnaliticaAtiva()">
+                    </div>
                 </div>
 
                 <div class="filter-dropdowns-bar">
@@ -2000,26 +2010,30 @@
             }));
         }
 
+        function aplicarPayloadNaInterface(res) {
+            cacheDataRecords = normalizarRegistrosProducao(res.producao);
+            cacheProdutosList = (res.produtos || []).map(p => ({ ...p, codigo: formatProductCode(p.codigo) }));
+            cacheProgramacaoList = normalizarProgramacao(res.programacao);
+            cacheUsuariosList = res.usuarios || [];
+
+            cacheDataRecords.sort((a, b) => cleanMachineCode(a.maquina).localeCompare(cleanMachineCode(b.maquina), undefined, { numeric: true }));
+
+            updateLaunchDateFilterOptions();
+            popularOpcoesFiltrosDashboard();
+            applyFilterAndFillTable();
+            renderProgramacaoTable();
+            atualizarDatalistOpsProgramadas();
+            atualizarPainelSaldoOP();
+            renderUsersTable();
+            atualizarAbaAnaliticaAtiva();
+        }
+
         async function sincronizarDadosGoogleSheets(mostrarAlerta = false) {
             try {
                 const res = await apiSheets({ action: "getAll" });
                 if (res.status === "ok") {
-                    cacheDataRecords = normalizarRegistrosProducao(res.producao);
-                    cacheProdutosList = (res.produtos || []).map(p => ({ ...p, codigo: formatProductCode(p.codigo) }));
-                    cacheProgramacaoList = normalizarProgramacao(res.programacao);
-                    cacheUsuariosList = res.usuarios || [];
-
-                    cacheDataRecords.sort((a, b) => cleanMachineCode(a.maquina).localeCompare(cleanMachineCode(b.maquina), undefined, { numeric: true }));
-
-                    updateLaunchDateFilterOptions();
-                    popularOpcoesFiltrosDashboard();
-                    applyFilterAndFillTable();
-                    renderProgramacaoTable();
-                    atualizarDatalistOpsProgramadas();
-                    atualizarPainelSaldoOP();
-                    renderUsersTable();
-                    atualizarAbaAnaliticaAtiva();
-
+                    try { sessionStorage.setItem("prodtech_cache_all", JSON.stringify(res)); } catch (e) {}
+                    aplicarPayloadNaInterface(res);
                     if (mostrarAlerta) alert("Dados sincronizados com a planilha!");
                 }
             } catch (e) {
@@ -2405,6 +2419,12 @@
             const statusMsg = document.getElementById('login-status-msg');
             const errBox = document.getElementById('login-erro-banner');
 
+            // Carrega cache instantaneamente se existir (0ms de espera na abertura)
+            const cachedAll = sessionStorage.getItem("prodtech_cache_all");
+            if (cachedAll) {
+                try { aplicarPayloadNaInterface(JSON.parse(cachedAll)); } catch (e) {}
+            }
+
             const savedSession = sessionStorage.getItem("prodtech_user");
             if (savedSession) {
                 aplicarSessaoLogada(JSON.parse(savedSession));
@@ -2421,32 +2441,24 @@
                 return;
             }
 
-            if (statusMsg) statusMsg.innerText = "Verificando conexão...";
+            // Exibe a tela de login imediatamente sem bloquear aguardando o Google Sheets
+            if (statusMsg) statusMsg.innerText = "Acesso ao Controle de Produção";
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('auth-screen').style.display = 'flex';
+            const inpEmail = document.getElementById('login-email');
+            if (inpEmail) inpEmail.focus();
 
-            try {
-                const res = await apiSheets({ action: "getAll" });
-                if (res.status === "ok") {
-                    cacheDataRecords = normalizarRegistrosProducao(res.producao);
-                    cacheProdutosList = (res.produtos || []).map(p => ({ ...p, codigo: formatProductCode(p.codigo) }));
-                    cacheProgramacaoList = normalizarProgramacao(res.programacao);
-                    cacheUsuariosList = res.usuarios || [];
-
-                    if (cacheUsuariosList.length === 0) {
+            // Pré-carrega os dados em segundo plano enquanto o usuário digita e-mail e senha
+            apiSheets({ action: "getAll" }).then(res => {
+                if (res && res.status === "ok") {
+                    try { sessionStorage.setItem("prodtech_cache_all", JSON.stringify(res)); } catch (e) {}
+                    aplicarPayloadNaInterface(res);
+                    if (cacheUsuariosList.length === 0 && !authenticatedUserRef) {
                         document.getElementById('setup-screen').style.display = 'flex';
                         document.getElementById('auth-screen').style.display = 'none';
-                    } else {
-                        if (statusMsg) statusMsg.innerText = "Acesso ao Controle de Produção";
-                        document.getElementById('setup-screen').style.display = 'none';
-                        document.getElementById('auth-screen').style.display = 'flex';
                     }
                 }
-            } catch (e) {
-                if (statusMsg) statusMsg.innerText = "Acesso ao Controle de Produção";
-                if (errBox) {
-                    errBox.innerText = e.message;
-                    errBox.style.display = "block";
-                }
-            }
+            }).catch(() => {});
         }
 
         const setupBtn = document.getElementById('btn-save-setup');
@@ -2481,6 +2493,7 @@
                 const email = document.getElementById('login-email').value.trim().toLowerCase();
                 const pass = document.getElementById('login-senha').value.trim();
                 const errBox = document.getElementById('login-erro-banner');
+                const infoBox = document.getElementById('login-info-banner');
 
                 if (!email || !pass) {
                     if (errBox) { errBox.innerText = "Preencha e-mail e senha."; errBox.style.display = "block"; }
@@ -2488,14 +2501,24 @@
                 }
 
                 loginBtn.disabled = true;
-                loginBtn.innerText = "ENTRANDO...";
+                loginBtn.innerText = "⏳ AUTENTICANDO...";
                 if (errBox) errBox.style.display = "none";
+                if (infoBox) {
+                    infoBox.innerText = "⏳ Autenticando, aguarde...";
+                    infoBox.style.display = "block";
+                }
 
                 try {
                     const res = await apiSheets({ action: "login", email, senha: pass });
                     if (res.status === "ok" && res.user) {
+                        if (infoBox) infoBox.innerText = "✅ Acesso liberado! Carregando painel...";
                         aplicarSessaoLogada(res.user);
-                        await sincronizarDadosGoogleSheets();
+                        // Se já pré-carregou em segundo plano, abre na hora e atualiza silenciosamente; senão aguarda
+                        if (cacheDataRecords.length > 0 || cacheProgramacaoList.length > 0) {
+                            sincronizarDadosGoogleSheets(false);
+                        } else {
+                            await sincronizarDadosGoogleSheets(false);
+                        }
                     } else {
                         if (errBox) { errBox.innerText = res.message || "E-mail ou senha inválidos."; errBox.style.display = "block"; }
                     }
@@ -2504,6 +2527,7 @@
                 } finally {
                     loginBtn.disabled = false;
                     loginBtn.innerText = "ENTRAR NO SISTEMA";
+                    if (infoBox) infoBox.style.display = "none";
                 }
             };
         }
@@ -2622,7 +2646,8 @@
                 'ontem': 'pill-periodo-ontem',
                 '7d': 'pill-periodo-7d',
                 '30d': 'pill-periodo-30d',
-                'mes_atual': 'pill-periodo-mes'
+                'mes_atual': 'pill-periodo-mes',
+                'intervalo': 'pill-periodo-intervalo'
             };
 
             Object.values(mapPills).forEach(btnId => {
@@ -2638,6 +2663,11 @@
             const selData = document.getElementById('dash-select-data-lancada');
             if (selData) selData.value = "";
 
+            const boxInt = document.getElementById('box-dash-intervalo');
+            if (boxInt) {
+                boxInt.style.display = (periodo === 'intervalo') ? 'flex' : 'none';
+            }
+
             atualizarAbaAnaliticaAtiva();
         };
 
@@ -2648,11 +2678,13 @@
                 dashPeriodoAtual = 'especifica';
                 [
                     'pill-periodo-tudo', 'pill-periodo-hoje', 'pill-periodo-ontem',
-                    'pill-periodo-7d', 'pill-periodo-30d', 'pill-periodo-mes'
+                    'pill-periodo-7d', 'pill-periodo-30d', 'pill-periodo-mes', 'pill-periodo-intervalo'
                 ].forEach(btnId => {
                     const btn = document.getElementById(btnId);
                     if (btn) btn.classList.remove('active');
                 });
+                const boxInt = document.getElementById('box-dash-intervalo');
+                if (boxInt) boxInt.style.display = 'none';
                 atualizarAbaAnaliticaAtiva();
             } else {
                 selecionarPeriodoDash('mes_atual');
@@ -2666,6 +2698,9 @@
             const selOp = document.getElementById('dash-select-op');
             const selTurno = document.getElementById('dash-select-turno');
             const selOper = document.getElementById('dash-select-operador');
+            const inpIni = document.getElementById('dash-data-inicio');
+            const inpFim = document.getElementById('dash-data-fim');
+            const boxInt = document.getElementById('box-dash-intervalo');
 
             if (selData) selData.value = "";
             if (selMaq) selMaq.value = "";
@@ -2673,6 +2708,9 @@
             if (selOp) selOp.value = "";
             if (selTurno) selTurno.value = "";
             if (selOper) selOper.value = "";
+            if (inpIni) inpIni.value = "";
+            if (inpFim) inpFim.value = "";
+            if (boxInt) boxInt.style.display = "none";
 
             selecionarPeriodoDash('tudo');
         };
@@ -2775,6 +2813,12 @@
                 if (selectDataEspecifica && selectDataEspecifica.value) {
                     return dataItem === selectDataEspecifica.value;
                 }
+            } else if (dashPeriodoAtual === 'intervalo') {
+                const dIni = document.getElementById('dash-data-inicio')?.value || "";
+                const dFim = document.getElementById('dash-data-fim')?.value || "";
+                if (dIni && dataItem < dIni) return false;
+                if (dFim && dataItem > dFim) return false;
+                return true;
             }
             return true;
         }
@@ -2822,7 +2866,15 @@
                     '7d': 'Últimos 7 dias',
                     '30d': 'Últimos 30 dias',
                     'mes_atual': 'Mês atual',
-                    'especifica': dashDataSelect && dashDataSelect.value ? formatDateBr(dashDataSelect.value) : 'Data específica'
+                    'especifica': dashDataSelect && dashDataSelect.value ? formatDateBr(dashDataSelect.value) : 'Data específica',
+                    'intervalo': (() => {
+                        const dI = document.getElementById('dash-data-inicio')?.value;
+                        const dF = document.getElementById('dash-data-fim')?.value;
+                        if (dI && dF) return `${formatDateBr(dI)} até ${formatDateBr(dF)}`;
+                        if (dI) return `A partir de ${formatDateBr(dI)}`;
+                        if (dF) return `Até ${formatDateBr(dF)}`;
+                        return 'Por período';
+                    })()
                 };
                 const tags = [labelsPeriodo[dashPeriodoAtual] || 'Mês atual'];
                 if (maqSel) tags.push(`INJ-${maqSel}`);
