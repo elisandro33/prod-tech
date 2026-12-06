@@ -11,7 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="PROD-TECH">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=gDisAsNRsgGNzCeq14t3WDtyAhApmWU7gcuxVzBDbpni2khm8kDKYaHFDrFePg0sZdxDupwxrROw8yKZKTj8kLkoNCIXsYxUnuFC1Vg4CVccMQx0m617dedaoPXN1-EsMVOeaPbKtEP8RG06JHOba995ZR4jVC3bebOxvRb1WB3lYrDlhc-gSfecuA2dwAdHcSQoEcTyAl9FubNdQzrDIx5ni2r0UyNZU9Js0rpuq6eGPiN5OFxS0QzNt4zukCirYvF3XAclgx_UCJRi1Z9f3CnbVyAgE5-PaFVBgzi8P3gyM2t_ahJptLKf-N3y9b5E" charset="UTF-8"></script><script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PuZLcBStwLsxZz0cusmI4ESR8-H85cJNAscm1WQQnwZKZ7A_uVOA49ne236bLnmHmLt7RT7hCI1F7PsWVMc7vzmk_AJk6F3MSZADupkc8gYYCZqhlUct9wJj9F4IEmmkV2TaZE8jJYYlXKeqskjw3ShhhdaOdvOnbWGJIBG8lEoOJW7apMKQSxa_wWzWjF02vl3zptB_UUAAXXecHJx1X7Ayo_pib8YAtW4ntmyvjyJF1igzNmGSpcSQh_h_rT8LL9BfYbIezF1buccgq7Qfdz1Y0FsC5FBiE3fwCBdjKLXou_AuU0Hx40r0_cb3CKy5" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=PuZLcBStwLsxZz0cusmI4ESR8-H85cJNAscm1WQQnwZKZ7A_uVOA49ne236bLnmHmLt7RT7hCI1F7PsWVMc7vzmk_AJk6F3MSZADupkc8gYYCZqhlUct9wJj9F4IEmmkV2TaZE8jJYYlXKeqskjw3ShhhdaOdvOnbWGJIBG8lEoOJW7apMKQSxa_wWzWjF02vl3zptB_UUAAXXecHJx1X7Ayo_pib8YAtW4ntmyvjyJF1igzNmGSpcSQh_h_rT8LL9BfYbIezF1buccgq7Qfdz1Y0FsC5FBiE3fwCBdjKLXou_AuU0Hx40r0_cb3CKy5" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-dark-sidebar: #0f172a;
@@ -1938,37 +1938,55 @@
 
         const LISTA_INJETORAS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"];
 
+        async function fetchComTimeout(url, options = {}, timeoutMs = 12000) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const resp = await fetch(url, { ...options, signal: controller.signal });
+                clearTimeout(timeoutId);
+                return resp;
+            } catch (e) {
+                clearTimeout(timeoutId);
+                throw e;
+            }
+        }
+
         async function apiSheets(payload) {
             if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("COLE_AQUI")) {
                 throw new Error("Configure a GOOGLE_SCRIPT_URL no código HTML antes de entrar.");
             }
 
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000);
+            if (payload.action === "getAll" || payload.action === "login") {
+                const urlGet = new URL(GOOGLE_SCRIPT_URL);
+                urlGet.searchParams.set("action", payload.action);
+                if (payload.email) urlGet.searchParams.set("email", payload.email);
+                if (payload.senha) urlGet.searchParams.set("senha", payload.senha);
+
+                try {
+                    const resGet = await fetchComTimeout(urlGet.toString(), { method: "GET", redirect: "follow" }, 12000);
+                    return await resGet.json();
+                } catch (errGet) {
+                    const response = await fetchComTimeout(GOOGLE_SCRIPT_URL, {
+                        method: "POST",
+                        redirect: "follow",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    }, 12000);
+                    return await response.json();
+                }
+            }
 
             try {
-                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                const response = await fetchComTimeout(GOOGLE_SCRIPT_URL, {
                     method: "POST",
                     redirect: "follow",
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
-                    body: JSON.stringify(payload),
-                    signal: controller.signal
-                });
-                clearTimeout(timeoutId);
+                    body: JSON.stringify(payload)
+                }, 15000);
                 return await response.json();
             } catch (err) {
-                clearTimeout(timeoutId);
                 if (err.name === 'AbortError') {
                     throw new Error("Tempo limite excedido ao conectar com o Google Planilhas.");
-                }
-                if (payload.action === "getAll" || payload.action === "login") {
-                    const urlGet = new URL(GOOGLE_SCRIPT_URL);
-                    urlGet.searchParams.set("action", payload.action);
-                    if (payload.email) urlGet.searchParams.set("email", payload.email);
-                    if (payload.senha) urlGet.searchParams.set("senha", payload.senha);
-
-                    const resGet = await fetch(urlGet.toString(), { method: "GET", redirect: "follow" });
-                    return await resGet.json();
                 }
                 throw new Error("Falha de conexão com a planilha. Verifique sua internet ou a implantação no Google Apps Script.");
             }
@@ -2010,7 +2028,29 @@
             }));
         }
 
+        function salvarCacheLocal(res) {
+            try {
+                localStorage.setItem("prodtech_cache_all_v1", JSON.stringify({
+                    ts: Date.now(),
+                    data: res
+                }));
+            } catch (e) {}
+        }
+
+        function lerCacheLocal() {
+            try {
+                const raw = localStorage.getItem("prodtech_cache_all_v1");
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.data && parsed.data.status === "ok") {
+                    return parsed.data;
+                }
+            } catch (e) {}
+            return null;
+        }
+
         function aplicarPayloadNaInterface(res) {
+            if (!res) return;
             cacheDataRecords = normalizarRegistrosProducao(res.producao);
             cacheProdutosList = (res.produtos || []).map(p => ({ ...p, codigo: formatProductCode(p.codigo) }));
             cacheProgramacaoList = normalizarProgramacao(res.programacao);
@@ -2028,18 +2068,31 @@
             atualizarAbaAnaliticaAtiva();
         }
 
+        let syncEmAndamentoPromise = null;
         async function sincronizarDadosGoogleSheets(mostrarAlerta = false) {
-            try {
-                const res = await apiSheets({ action: "getAll" });
-                if (res.status === "ok") {
-                    try { sessionStorage.setItem("prodtech_cache_all", JSON.stringify(res)); } catch (e) {}
-                    aplicarPayloadNaInterface(res);
-                    if (mostrarAlerta) alert("Dados sincronizados com a planilha!");
-                }
-            } catch (e) {
-                console.error("Erro ao sincronizar:", e);
-                if (mostrarAlerta) alert(e.message);
+            if (syncEmAndamentoPromise && !mostrarAlerta) {
+                return syncEmAndamentoPromise;
             }
+
+            syncEmAndamentoPromise = (async () => {
+                try {
+                    const res = await apiSheets({ action: "getAll" });
+                    if (res && res.status === "ok") {
+                        salvarCacheLocal(res);
+                        aplicarPayloadNaInterface(res);
+                        if (mostrarAlerta) alert("Dados sincronizados com a planilha!");
+                    }
+                    return res;
+                } catch (e) {
+                    console.error("Erro ao sincronizar:", e);
+                    if (mostrarAlerta) alert(e.message);
+                    return null;
+                } finally {
+                    syncEmAndamentoPromise = null;
+                }
+            })();
+
+            return syncEmAndamentoPromise;
         }
 
         function buscarEPreencherProduto(codigoInput, destino = "apontamento") {
@@ -2419,17 +2472,19 @@
             const statusMsg = document.getElementById('login-status-msg');
             const errBox = document.getElementById('login-erro-banner');
 
-            // Carrega cache instantaneamente se existir (0ms de espera na abertura)
-            const cachedAll = sessionStorage.getItem("prodtech_cache_all");
-            if (cachedAll) {
-                try { aplicarPayloadNaInterface(JSON.parse(cachedAll)); } catch (e) {}
+            const cachedData = lerCacheLocal();
+            if (cachedData) {
+                aplicarPayloadNaInterface(cachedData);
             }
 
-            const savedSession = sessionStorage.getItem("prodtech_user");
+            const savedSession = sessionStorage.getItem("prodtech_user") || localStorage.getItem("prodtech_user_persist");
             if (savedSession) {
-                aplicarSessaoLogada(JSON.parse(savedSession));
-                sincronizarDadosGoogleSheets(false);
-                return;
+                try {
+                    const parsedUser = JSON.parse(savedSession);
+                    aplicarSessaoLogada(parsedUser);
+                    sincronizarDadosGoogleSheets(false);
+                    return;
+                } catch (e) {}
             }
 
             if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("COLE_AQUI")) {
@@ -2441,24 +2496,20 @@
                 return;
             }
 
-            // Exibe a tela de login imediatamente sem bloquear aguardando o Google Sheets
             if (statusMsg) statusMsg.innerText = "Acesso ao Controle de Produção";
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
-            const inpEmail = document.getElementById('login-email');
-            if (inpEmail) inpEmail.focus();
 
-            // Pré-carrega os dados em segundo plano enquanto o usuário digita e-mail e senha
-            apiSheets({ action: "getAll" }).then(res => {
-                if (res && res.status === "ok") {
-                    try { sessionStorage.setItem("prodtech_cache_all", JSON.stringify(res)); } catch (e) {}
-                    aplicarPayloadNaInterface(res);
-                    if (cacheUsuariosList.length === 0 && !authenticatedUserRef) {
+            if (!cachedData) {
+                sincronizarDadosGoogleSheets(false).then(res => {
+                    if (res && res.status === "ok" && (res.usuarios || []).length === 0 && !authenticatedUserRef) {
                         document.getElementById('setup-screen').style.display = 'flex';
                         document.getElementById('auth-screen').style.display = 'none';
                     }
-                }
-            }).catch(() => {});
+                });
+            } else {
+                sincronizarDadosGoogleSheets(false);
+            }
         }
 
         const setupBtn = document.getElementById('btn-save-setup');
@@ -2513,8 +2564,7 @@
                     if (res.status === "ok" && res.user) {
                         if (infoBox) infoBox.innerText = "✅ Acesso liberado! Carregando painel...";
                         aplicarSessaoLogada(res.user);
-                        // Se já pré-carregou em segundo plano, abre na hora e atualiza silenciosamente; senão aguarda
-                        if (cacheDataRecords.length > 0 || cacheProgramacaoList.length > 0) {
+                        if (lerCacheLocal() || cacheDataRecords.length > 0 || cacheProgramacaoList.length > 0) {
                             sincronizarDadosGoogleSheets(false);
                         } else {
                             await sincronizarDadosGoogleSheets(false);
@@ -2534,7 +2584,7 @@
 
         function aplicarSessaoLogada(user) {
             authenticatedUserRef = user;
-            sessionStorage.setItem("prodtech_user", JSON.stringify(user));
+            sessionStorage.setItem("prodtech_user", JSON.stringify(user)); try { localStorage.setItem("prodtech_user_persist", JSON.stringify(user)); } catch (e) {}
 
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'none';
@@ -2595,7 +2645,7 @@
             authenticatedUserRef = null;
             activeUserRoleAdmin = false;
             activeUserRoleApontador = false;
-            sessionStorage.removeItem("prodtech_user");
+            sessionStorage.removeItem("prodtech_user"); try { localStorage.removeItem("prodtech_user_persist"); } catch (e) {}
             document.getElementById('app-screen').style.display = 'none';
             document.getElementById('auth-screen').style.display = 'flex';
             window.switchViewTab('calc');
