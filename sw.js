@@ -1,4 +1,4 @@
-const CACHE_NAME = "prod-tech-pwa-v11";
+const CACHE_NAME = "prod-tech-pwa-v12";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
